@@ -1,7 +1,7 @@
-# GameCheck
+# **GameCheck**
 
 
-It’s a French project and AI is being used srry...
+***It’s a French project and AI is being used srry...***
 
 
 Bibliothèque de jeux commune à plusieurs joueurs, avec suivi de progression, temps de jeu,

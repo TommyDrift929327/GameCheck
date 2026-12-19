@@ -1,6 +1,10 @@
 # GameCheck
 
-Bibliothèque de jeux commune à deux joueurs, avec suivi de progression, temps de jeu,
+
+It’s a French project and AI is being used srry...
+
+
+Bibliothèque de jeux commune à plusieurs joueurs, avec suivi de progression, temps de jeu,
 détection automatique des sessions Windows et synchronisation privée via Tailscale.
 
 L0ckG3ar, Silv_05 et tous les profils que vous créez partagent une seule bibliothèque :

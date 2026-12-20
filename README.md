@@ -10,7 +10,7 @@ un profil apparaît chez les autres, tandis que la progression et le temps de je
 individuels. Les discussions, l'activité et les réglages de confidentialité complètent
 l'expérience.
 
-Version actuelle : **0.2.8**
+Version actuelle : **0.3.0**
 
 ## Sommaire
 
@@ -55,6 +55,8 @@ Version actuelle : **0.2.8**
 - Surveillance des processus Windows toutes les 2 secondes (Rust / `sysinfo`).
 - Classification **jeu / launcher / logiciel / processus secondaire** à partir du nom, du
   chemin, des processus parents et d'associations connues (Roblox, etc.).
+- Reconnaissance par **dossier d'installation** en plus du nom de processus : `re9.exe`
+  lancé depuis « Resident Evil Requiem » est associé au bon jeu.
 - Liste d'applications ignorées (Discord, navigateurs, outils système…).
 - Démarrage automatique du chronomètre, statut « En cours » et présence « En jeu ».
 - À la fermeture : temps enregistré et question Windows **« Histoire terminée ? »**
@@ -119,6 +121,15 @@ Version actuelle : **0.2.8**
 - **Sauvegarde / restauration du serveur** réservées au propriétaire, avec vérification
   d'intégrité et copie de sécurité automatique avant restauration.
 
+### Mode arrière-plan
+- Fermer la fenêtre ne quitte plus GameCheck : l'application reste dans la zone de notification
+  (menu **Ouvrir GameCheck / Quitter**).
+- La WebView est détruite pour libérer la mémoire, puis recréée à la demande.
+- Le scanner de sessions, le serveur et les notifications continuent de tourner : votre activité
+  est suivie même interface fermée.
+- **Démarrage avec Windows** en arrière-plan (`--minimized`), activé au premier lancement de la
+  version installée et désactivable dans Paramètres → Général.
+
 ## Technologies
 
 | Domaine | Choix |
@@ -137,7 +148,7 @@ Version actuelle : **0.2.8**
 
 ### Depuis l'installateur
 
-Exécutez `GameCheck_x.y.z_x64-setup.exe` (par exemple `GameCheck_0.2.8_x64-setup.exe`) :
+Exécutez `GameCheck_x.y.z_x64-setup.exe` (par exemple `GameCheck_0.3.0_x64-setup.exe`) :
 - installation **pour l'utilisateur courant**, sans droits administrateur ;
 - raccourci dans le menu Démarrer (dossier GameCheck) ;
 - désinstallation propre via « Applications installées » de Windows ;
@@ -213,7 +224,7 @@ Le numéro de version est partagé entre `package.json`, `src-tauri/tauri.conf.j
 `src-tauri/Cargo.toml` :
 
 ```powershell
-npm run version:set -- 0.2.9   # met à jour les trois fichiers
+npm run version:set -- 0.3.1   # met à jour les trois fichiers
 npm run version:check         # vérifie leur cohérence
 ```
 
@@ -313,6 +324,7 @@ GameCheck/
 | Session non détectée | Vérifier le nom de processus dans la fiche du jeu (sans `.exe`), ou choisir le processus en cours. |
 | Pas de notification Windows | Les notifications de l'application installée sont plus fiables qu'en développement ; vérifier les réglages Windows. |
 | Mise à jour non détectée | Vérifier la release GitHub et `updateRepo` dans la configuration locale. |
+| L'application reste ouverte après fermeture de la fenêtre | Normal : elle continue en arrière-plan. Utilisez **Quitter** dans le menu de l'icône de notification pour l'arrêter complètement. |
 
 ## Limites assumées
 
@@ -322,6 +334,7 @@ GameCheck/
 - Détection basée sur les processus, pas sur les succès ou l'API des magasins.
 - Le serveur est hébergé sur l'ordinateur du propriétaire ; les autres profils s'y connectent.
 - La mise à jour n'est jamais installée automatiquement : vous téléchargez l'installateur.
+- Le mode arrière-plan utilise une icône de notification (pas de service Windows).
 
 ## Licence
 

@@ -2,12 +2,15 @@
 
 ***It’s a French project and AI is being used srry...***
 
-Bibliothèque de jeux commune à deux joueurs, avec suivi de progression, temps de jeu,
-détection automatique des sessions Windows et synchronisation privée via Tailscale.
+Bibliothèque de jeux commune, suivi de progression, social privé, statistiques et
+synchronisation entre plusieurs joueurs via Tailscale.
 
-L0ckG3ar, Silv_05 et tous les profils que vous créez partagent une seule bibliothèque :
-chaque jeu ajouté par l'un apparaît chez les autres, tandis que la progression et le temps
-de jeu restent individuels.
+GameCheck réunit les jeux d'un groupe sur un seul serveur privé : chaque jeu ajouté par
+un profil apparaît chez les autres, tandis que la progression et le temps de jeu restent
+individuels. Les discussions, l'activité et les réglages de confidentialité complètent
+l'expérience.
+
+Version actuelle : **0.2.8**
 
 ## Sommaire
 
@@ -25,95 +28,96 @@ de jeu restent individuels.
 ## Fonctionnalités
 
 ### Bibliothèque commune
-- **ADD GAME** : recherche par nom via l'API IGDB, sélection du jeu, récupération automatique du
-  nom, de la couverture, de la bannière, de l'éditeur, de la date de sortie, des genres et de la page Steam.
+- **ADD GAME** : recherche par nom via l'API IGDB, sélection du jeu, récupération automatique
+  du nom, de la couverture, de la bannière, de l'éditeur, de la date de sortie, des genres et
+  de la page Steam.
 - Ajout manuel disponible quand IGDB n'est pas configuré.
-- Refus des doublons (un même jeu IGDB ne peut être ajouté deux fois).
-- Une seule bibliothèque, synchronisée entre les deux ordinateurs.
+- Refus des doublons (un même jeu IGDB ne peut pas être ajouté deux fois).
+- Une seule bibliothèque, partagée entre tous les profils du serveur.
 
 ### Progression individuelle
 - Quatre statuts par profil : **Pas commencé**, **En cours**, **Terminé**, **Abandonné**.
 - Chaque profil a son propre statut et son propre temps de jeu pour le même jeu.
-- Temps de jeu individuel cumulé, date de dernière session et date de terminage.
 - Quand un profil termine un jeu, son pseudo apparaît dans la progression du jeu.
 
-### Profils et appairage
+### Profils, appairage et sécurité
 - **Nombre de profils illimité**, chacun avec un nom personnalisable.
-- À chaque création : jeton d'accès aléatoire de 256 bits, généré par le CSPRNG du système.
-- Les jetons sont stockés sous forme d'empreinte **SHA-256** dans la base du serveur
-  (seule la copie de sauvegarde locale du propriétaire permet de les réafficher).
-- Le propriétaire peut consulter, copier, renommer, régénérer et révoquer les jetons.
-- Le jeton du profil propriétaire est protégé : il ne peut pas être révoqué depuis
-  l'application, pour ne jamais déconnecter la session en cours.
-- Les autres PC n'ont qu'un **écran de connexion** : adresse du serveur + jeton personnel.
-  Aucune configuration serveur ne leur est demandée.
-- Les identifiants et secrets du serveur (IGDB, jetons) restent sur le PC serveur et ne
-  sont jamais exposés aux clients.
+- Jeton d'accès aléatoire de 256 bits par profil, généré par le CSPRNG du système.
+- Jetons stockés sous forme d'empreinte **SHA-256** dans la base du serveur ; seule la
+  copie locale du propriétaire permet de les réafficher.
+- Le propriétaire peut consulter, copier, renommer, régénérer, révoquer ou supprimer un
+  profil. Son propre profil est protégé pour ne jamais interrompre sa session.
+- Les autres PC n'ont qu'un **écran de connexion** (adresse du serveur + jeton) : aucune
+  configuration serveur ne leur est demandée.
+- Les identifiants IGDB et les jetons du serveur ne quittent jamais le PC serveur.
 
 ### Détection des sessions
 - Surveillance des processus Windows toutes les 2 secondes (Rust / `sysinfo`).
-- Démarrage automatique du chronomètre, passage en « En cours » et affichage « En jeu » dans le profil.
-- À la fermeture : arrêt du chrono, enregistrement du temps et notification Windows
-  « As-tu terminé l'histoire de [jeu] ? » avec trois actions :
-  - **Oui, terminé** → statut Terminé ;
-  - **Non, pas encore** → rappel après 4 h ;
-  - **Me demander plus tard** → rappel après 24 h.
-- Aucune notification pour une session de moins d'une minute, aucun rappel dans les 4 h,
-  et jamais de question pour un jeu déjà terminé.
+- Classification **jeu / launcher / logiciel / processus secondaire** à partir du nom, du
+  chemin, des processus parents et d'associations connues (Roblox, etc.).
+- Liste d'applications ignorées (Discord, navigateurs, outils système…).
+- Démarrage automatique du chronomètre, statut « En cours » et présence « En jeu ».
+- À la fermeture : temps enregistré et question Windows **« Histoire terminée ? »**
+  avec trois actions courtes : **Fini**, **Pas encore**, **Plus tard**.
+- Anti-répétition : pas de question pour une session de moins d'une minute, dans les
+  4 heures, ni pour un jeu déjà terminé.
+- Jeu inconnu lancé assez longtemps : proposition **« Ajouter ce jeu ? »** avec recherche IGDB
+  préremplie et association du processus détecté, ou mémorisation du refus.
 - Les succès Steam ne sont **jamais** utilisés pour déterminer la fin d'une histoire.
 
-### Groupes
-- Créer, renommer, supprimer des groupes.
-- Ajouter ou retirer des jeux, réorganiser les jeux et les groupes.
-- Groupes d'exemple créés une seule fois à l'installation : Multijoueur, Jeux indépendants,
-  À terminer, Favoris.
+### Social
+- Onglet **Social** : profils publics, statuts **En ligne, Absent, Ne pas déranger,
+  Invisible, En jeu**, jeu en cours.
+- **Messagerie privée et de groupe** : historique persistant, non-lus, indicateur de
+  lecture, réponses aux messages, suppression, gestion des membres et des rôles.
+- **Flux d'activité** : ajouts de jeux, terminages, joueurs en jeu.
+- **Pastille rouge** sur l'onglet Social en cas de message non lu (aucune notification
+  Windows pour les événements sociaux).
+- **Confidentialité** appliquée côté serveur : visibilité du profil, du statut, du jeu en
+  cours, des messages, des invitations et du partage d'activité.
+- Les conversations ne sont accessibles qu'à leurs membres.
+
+### Statistiques
+- Temps de jeu total, temps de la semaine, jeux les plus joués, jeux terminés, taille de la
+  bibliothèque, historique des sessions et totaux séparés par profil.
+- Calculées uniquement à partir des données réelles de GameCheck.
+
+### Liste de souhaits
+- Jeux repérés sur IGDB mais pas encore possédés, séparés de la bibliothèque.
+- Ajout, retrait, et conversion en jeu de la bibliothèque en un clic.
+
+### Ressources
+- Liens utiles choisis par les utilisateurs (patchs officiels, mods, sauvegardes, guides,
+  pages de jeux), stockés sur le serveur.
+- Catégories, recherche, ouverture sécurisée dans le navigateur.
+- Tout profil peut ajouter ; seul l'auteur ou le propriétaire peut modifier ou supprimer.
+
+### Mon PC et compatibilité
+- Détection du processeur, de la carte graphique, de la RAM, de Windows et du stockage,
+  avec actualisation à la demande.
+- Analyse de compatibilité par jeu à partir des prérequis saisis dans la fiche :
+  **Compatible**, **Compatible avec limitations**, **Non recommandé**, **Informations insuffisantes**.
+- Aucune estimation de FPS : un modèle non reconnu est signalé honnêtement.
 
 ### AAA SOLO
-- Affichage vertical : **une seule grande bannière 16:9 par ligne** (jamais une grille).
-- Nom du jeu sur l'image, dégradé sombre pour la lisibilité, zoom discret au survol.
-- Statuts et temps de jeu des deux joueurs, ouverture de la fiche au clic.
+- Défilement cinématique par écran : une seule grande bannière 16:9 par ligne, centrée,
+  jamais deux images à moitié visibles (molette, clavier, repères cliquables).
+- Nom affiché sur l'image, dégradé pour la lisibilité, zoom discret au survol, statuts et
+  temps de jeu de chaque profil.
 
-### Fiche détaillée
-- Bannière, nom, éditeur, développeur, date de sortie, genres, plateformes, description.
-- Progression et temps de jeu de L0ckG3ar et de Silv_05.
-- Compatibilité PC : Processeur, Carte graphique, RAM, Système d'exploitation et espace disque
-  comparés aux prérequis **saisis pour le jeu** (IGDB ne fournit pas les prérequis matériels).
-- Boutons **Ouvrir dans Steam** et **Ouvrir dans AnkerGames** (liens configurables, aucune URL inventée).
-
-### Recherche IGDB fluide
-- Debounce de 250 ms et annulation des requêtes dépassées (aucun résultat périmé affiché).
-- Double cache : mémoire côté interface et cache serveur (5 min par recherche, 30 min par fiche).
-- Affichage progressif des résultats par petits lots, jaquettes chargées à la demande.
-- Composants mémoïsés et mises à jour non urgentes (`startTransition`) pour ne jamais
-  bloquer la saisie.
-
-### Social
-- Onglet **Social** : profils publics, statuts (En ligne, Absent, Ne pas déranger, Invisible, En jeu),
-  messagerie privée et de groupe, historique, non-lus, indicateur de lecture, réponses et suppression.
-- Gestion des membres et du rôle des responsables de groupe.
-- Flux d'activité et pastille rouge discrète sur l'onglet en cas de message non lu (jamais de notification Windows).
-- Paramètres de confidentialité : profil, statut, jeu en cours, messages, invitations, activité.
-
-### Statistiques et liste de souhaits
-- Statistiques personnelles calculées depuis les sessions réelles : temps total, semaine, jeux les plus joués,
-  terminés, historique. Les profils restent séparés.
-- Liste de souhaits indépendante de la bibliothèque, avec conversion en jeu possédé.
-
-### Mon PC
-- Détection matérielle (processeur, carte graphique, RAM, Windows, stockage) et actualisation à la demande.
-- Analyse de compatibilité par jeu avec les quatre verdicts demandés, sans estimation de FPS.
-
-### Sauvegarde du serveur
-- Export/restauration réservés au propriétaire, avec vérification d'intégrité, copie de sécurité avant
-  restauration et refus si votre profil propriétaire n'est pas présent dans la sauvegarde.
-
-### Synchronisation privée
-- API Rust (Axum) hébergée sur le PC serveur (celui du propriétaire) ; les autres profils s'y connectent via Tailscale.
-- Écoute uniquement sur `127.0.0.1` et sur l'adresse Tailscale du serveur (jamais `0.0.0.0`).
-- Un jeton par profil, vérifié par empreinte ; jeton propriétaire accepté uniquement depuis son propre PC.
-- Restriction d'adresse Tailscale optionnelle pour les profils distants.
-- Mise à jour en temps réel des statuts en ligne / en jeu / hors ligne.
-- **Aucun partage du fichier SQLite sur le réseau** : tout passe par l'API.
+### Autres
+- Groupes personnalisables : création, renommage, suppression, ajout/retrait de jeux,
+  réorganisation des jeux et des groupes.
+- Fiche détaillée : bannière, informations, progression de chaque profil, compatibilité PC,
+  boutons Steam et AnkerGames configurables.
+- Recherche IGDB fluide : debounce 250 ms, annulation des requêtes dépassées, double cache
+  (interface et serveur), affichage progressif, jaquettes différées, aperçu maître/détail,
+  navigation clavier.
+- **Vérification des mises à jour** : notification discrète au démarrage et vérification à la
+  demande (Paramètres → À propos), avec lien vers la release GitHub. Aucune installation
+  automatique.
+- **Sauvegarde / restauration du serveur** réservées au propriétaire, avec vérification
+  d'intégrité et copie de sécurité automatique avant restauration.
 
 ## Technologies
 
@@ -133,13 +137,14 @@ de jeu restent individuels.
 
 ### Depuis l'installateur
 
-Exécutez `GameCheck_x.y.z_x64-setup.exe` (par exemple `GameCheck_0.1.7_x64-setup.exe`) :
+Exécutez `GameCheck_x.y.z_x64-setup.exe` (par exemple `GameCheck_0.2.8_x64-setup.exe`) :
 - installation **pour l'utilisateur courant**, sans droits administrateur ;
 - raccourci dans le menu Démarrer (dossier GameCheck) ;
 - désinstallation propre via « Applications installées » de Windows ;
-- les données utilisateur (base et configuration) sont conservées lors des mises à jour.
+- les données utilisateur sont conservées lors des mises à jour.
 
-Les installateurs sont aussi prévus pour être publiés dans les **GitHub Releases**.
+Les installateurs sont prévus pour être publiés dans les **GitHub Releases** ; GameCheck
+peut vous prévenir dans l'application lorsqu'une nouvelle version y est disponible.
 
 ### Prérequis pour compiler
 
@@ -147,40 +152,32 @@ Les installateurs sont aussi prévus pour être publiés dans les **GitHub Relea
 - [Rust](https://www.rust-lang.org/tools/install) avec la cible `stable-x86_64-pc-windows-msvc`
 - [Node.js](https://nodejs.org/) 20 ou supérieur (npm inclus)
 - Visual Studio 2022 Build Tools avec « Développement Desktop en C++ » (ou Visual Studio Community)
-- WebView2 Runtime (préinstallé sur Windows 10/11 récents ; Tauri peut aussi le déployer)
+- WebView2 Runtime (préinstallé sur Windows 10/11 récents)
 
 ## Première configuration
 
-L'écran de connexion démarre au premier lancement.
-
 ### 1. Sur le PC serveur (le vôtre, propriétaire)
-1. Cliquez sur le lien discret **« Configuration du serveur (développeur) »** en bas de l'écran.
+1. Cliquez sur le lien discret **« Configuration du serveur (développeur) »** en bas de l'écran de connexion.
 2. Cliquez sur **Initialiser ce PC comme serveur** : GameCheck crée la base SQLite, démarre
    l'API sur le port **45821** et génère le jeton du profil propriétaire.
    Cette étape est refusée si une configuration avec des jetons existe déjà : votre session
    actuelle n'est jamais remplacée.
 3. Renseignez les identifiants IGDB (facultatif) : Paramètres → IGDB.
-4. Dans Paramètres → **Profils & Appairage**, créez un profil pour chaque personne
-   (par exemple « Silv_05 », « Invité »), puis transmettez à chacune son jeton de façon privée
-   avec l'**adresse du serveur** (`http://100.x.y.z:45821`).
-5. Si besoin, restreignez les connexions distantes à un appareil Tailscale dans
-   Paramètres → Synchronisation.
+4. Dans Paramètres → **Profils & Appairage**, créez un profil par personne, puis transmettez à
+   chacune son jeton et l'**adresse du serveur** (`http://100.x.y.z:45821`).
+5. Facultatif : Paramètres → Synchronisation → **Restriction d'adresse** pour limiter les
+   connexions distantes à un appareil Tailscale.
 
 ### 2. Sur le PC de chaque autre profil
 1. Saisissez l'**adresse du serveur** et votre **jeton d'accès**.
-2. Cliquez sur **Tester et se connecter** : GameCheck vérifie le jeton auprès du serveur avant
-   d'enregistrer quoi que ce soit. Tailscale doit être connecté et le serveur ouvert.
-3. Aucune configuration du serveur n'est demandée : l'écran de connexion suffit.
+2. Cliquez sur **Tester et se connecter** : GameCheck vérifie le jeton avant d'enregistrer.
+   Tailscale doit être connecté et le serveur ouvert.
+3. Aucune configuration du serveur n'est demandée.
 
 ### 3. IGDB
-1. Créer une application **Confidentiel** sur <https://dev.twitch.tv/console/apps>.
-2. Copier le **Client ID** et le **Client Secret** dans Paramètres → IGDB sur le PC serveur.
+1. Créez une application **Confidentiel** sur <https://dev.twitch.tv/console/apps>.
+2. Copiez le **Client ID** et le **Client Secret** dans Paramètres → IGDB sur le PC serveur.
 3. GameCheck vérifie les identifiants auprès de Twitch avant de les enregistrer.
-
-### 4. Détection des jeux
-Dans la fiche d'un jeu (onglet « Fiche & réglages »), renseignez le nom du processus exécutable
-sans `.exe` (ex. `eldenring` pour `EldenRing.exe`) ou choisissez un processus en cours.
-Le nom généré automatiquement à partir du titre peut ne pas correspondre à l'exécutable réel.
 
 ## Compilation
 
@@ -197,15 +194,18 @@ npm run dev:web
 # Vérifications
 npm run typecheck      # TypeScript
 npm run test:rust      # tests Rust (cargo test)
+npm run check          # typecheck + tests Rust
 
 # Installateur Windows en Release
 npm run build
+
+# Build Tauri en mode debug
+npm run build:debug
 ```
 
 Résultat : `src-tauri/target/release/bundle/nsis/GameCheck_<version>_x64-setup.exe`.
 
-Voir [docs/COMPILATION.md](docs/COMPILATION.md) pour les détails et
-[docs/INSTALLATION.md](docs/INSTALLATION.md) pour la configuration des deux ordinateurs.
+Voir [docs/COMPILATION.md](docs/COMPILATION.md) et [docs/INSTALLATION.md](docs/INSTALLATION.md).
 
 ### Versions
 
@@ -213,7 +213,7 @@ Le numéro de version est partagé entre `package.json`, `src-tauri/tauri.conf.j
 `src-tauri/Cargo.toml` :
 
 ```powershell
-npm run version:set -- 0.2.0   # met à jour les trois fichiers
+npm run version:set -- 0.2.9   # met à jour les trois fichiers
 npm run version:check         # vérifie leur cohérence
 ```
 
@@ -221,30 +221,63 @@ npm run version:check         # vérifie leur cohérence
 
 ```
 GameCheck/
-├─ src/                     # Interface React + TypeScript
-│  ├─ components/           # Vues et composants (bibliothèque, AAA, groupes, fiche…)
-│  ├─ lib/                  # Client API, formatage, résolution des liens
-│  ├─ App.tsx               # Orchestration, synchronisation et événements
-│  ├─ types.ts              # Types partagés avec le backend
-│  └─ index.css             # Design system Tailwind
-├─ src-tauri/               # Backend Rust + Tauri
+├─ src/                          # Interface React + TypeScript
+│  ├─ components/
+│  │  ├─ AaaSoloView.tsx         # Défilement cinématique par écran
+│  │  ├─ AddGameModal.tsx        # Ajout IGDB / manuel
+│  │  ├─ GameDetailModal.tsx     # Fiche détaillée + compatibilité
+│  │  ├─ GroupsView.tsx          # Groupes personnalisables
+│  │  ├─ IgdbSearchTab.tsx       # Recherche IGDB (cache, annulation, aperçu)
+│  │  ├─ LibraryView.tsx         # Bibliothèque commune
+│  │  ├─ MonPcView.tsx           # Configuration matérielle
+│  │  ├─ Onboarding.tsx          # Connexion / configuration serveur
+│  │  ├─ PrivacyForm.tsx         # Réglages de confidentialité
+│  │  ├─ PromptModal.tsx         # Question de fin de session
+│  │  ├─ RecentView.tsx          # Récemment joués
+│  │  ├─ ResourcesView.tsx       # Ressources partagées
+│  │  ├─ SettingsView.tsx        # Paramètres complets
+│  │  ├─ Sidebar.tsx             # Navigation et profils
+│  │  ├─ SocialView.tsx          # Profils, messages, activité
+│  │  ├─ StatsView.tsx           # Statistiques personnelles
+│  │  ├─ Toasts.tsx              # Notifications internes
+│  │  ├─ ui.tsx                  # Composants communs
+│  │  └─ WishlistView.tsx        # Liste de souhaits
+│  ├─ lib/
+│  │  ├─ api.ts                 # Client API typé
+│  │  ├─ format.ts              # Formatage et statuts
+│  │  └─ launch.ts              # Résolution des liens de lancement
+│  ├─ App.tsx                   # Orchestration, synchronisation, événements
+│  ├─ types.ts                  # Types partagés avec le backend
+│  └─ index.css                 # Design system Tailwind
+├─ src-tauri/                    # Backend Rust + Tauri
 │  ├─ src/
-│  │  ├─ api.rs             # API privée Axum, authentification par jeton
-│  │  ├─ db.rs              # SQLite, progression, sessions, groupes
-│  │  ├─ igdb.rs            # Recherche IGDB (Twitch)
-│  │  ├─ tailscale.rs       # Détection de Tailscale
-│  │  ├─ scanner.rs         # Détection des sessions + notifications
-│  │  ├─ compat.rs           # Analyse de compatibilité PC
-│  │  ├─ server.rs          # Cycle de vie du serveur (loopback + Tailscale)
-│  │  ├─ config.rs          # Configuration locale
-│  │  └─ lib.rs             # Commandes Tauri et assemblage
-│  ├─ capabilities/         # Autorisations Tauri minimales
-│  ├─ icons/                # Icônes de l'application et de l'installateur
-│  ├─ tauri.conf.json       # Configuration Tauri / NSIS
+│  │  ├─ api.rs                 # API privée Axum, authentification
+│  │  ├─ backup.rs              # Sauvegarde / restauration (propriétaire)
+│  │  ├─ compat.rs              # Analyse de compatibilité PC
+│  │  ├─ config.rs              # Configuration locale, jetons, hachage
+│  │  ├─ db.rs                  # SQLite, migration, progression, sessions
+│  │  ├─ error.rs               # Erreurs applicatives et HTTP
+│  │  ├─ game_detection.rs      # Classification des processus
+│  │  ├─ hardware.rs            # Détection matérielle
+│  │  ├─ igdb.rs                # Recherche IGDB + cache
+│  │  ├─ lib.rs                 # Commandes Tauri et assemblage
+│  │  ├─ main.rs                # Point d'entrée
+│  │  ├─ models.rs              # Types partagés
+│  │  ├─ resources.rs           # Ressources partagées
+│  │  ├─ scanner.rs             # Sessions + notifications
+│  │  ├─ server.rs              # Serveur loopback + Tailscale
+│  │  ├─ social.rs              # Profils, messages, activité
+│  │  ├─ state.rs               # État applicatif
+│  │  ├─ stats.rs               # Statistiques
+│  │  ├─ tailscale.rs           # Détection Tailscale
+│  │  └─ wishlist.rs            # Liste de souhaits
+│  ├─ capabilities/             # Autorisations Tauri minimales
+│  ├─ icons/                    # Icônes application et installateur
+│  ├─ tauri.conf.json           # Configuration Tauri / NSIS
 │  └─ Cargo.toml
-├─ scripts/set-version.mjs  # Synchronisation du numéro de version
-├─ docs/                    # Installation et compilation détaillées
-├─ .github/workflows/       # Publication automatique des installateurs
+├─ scripts/set-version.mjs       # Synchronisation du numéro de version
+├─ docs/                        # Installation, compilation, notes de version
+├─ .github/workflows/           # Publication des installateurs
 ├─ CHANGELOG.md
 └─ README.md
 ```
@@ -255,37 +288,40 @@ GameCheck/
 |---|---|
 | Base SQLite | `%APPDATA%\com.gamecheck.app\gamecheck.db` (PC serveur) |
 | Configuration locale | `%APPDATA%\com.gamecheck.app\config.json` |
+| Sauvegardes serveur | `%APPDATA%\com.gamecheck.app\backups\` |
 | Identifiants IGDB | uniquement dans `config.json` du PC serveur |
 | Jetons en clair | copie locale du propriétaire (`config.json` du serveur) |
 | Empreintes des jetons | table `profiles` de la base (SHA-256) |
 
 - Rien de tout cela n'est versionné : `.gitignore` exclut `*.db`, `config.json`, `.env*`, etc.
-- L'API n'est jamais exposée à Internet : elle n'écoute que la boucle locale et l'adresse Tailscale.
-- Les jetons sont vérifiés par empreinte SHA-256 et ne transitent jamais dans l'interface React
-  des autres profils.
-- Le dossier de données peut être changé avec la variable d'environnement `GAMECHECK_DATA_DIR`
-  (utile pour des tests ou un usage portable).
+- L'API n'est jamais exposée à Internet : elle n'écoute que la boucle locale et l'adresse
+  Tailscale du serveur.
+- Les conversations et les profils sont filtrés côté serveur selon l'authentification et la
+  confidentialité.
+- Le dossier de données peut être changé avec la variable d'environnement `GAMECHECK_DATA_DIR`.
 
 ## Dépannage
 
 | Problème | Solution |
 |---|---|
-| « Serveur GameCheck injoignable » | Vérifier Tailscale sur les deux PC, que GameCheck est ouvert sur le serveur et que le port 45821 est le même. |
+| « Serveur GameCheck injoignable » | Vérifier Tailscale sur les PC, que GameCheck est ouvert sur le serveur et que le port 45821 est identique. |
 | « Cet appareil n'est pas autorisé » | Sur le serveur : Paramètres → Synchronisation → restriction d'adresse (ou laissez-la vide). |
 | « Jeton d'accès invalide » | Le jeton a peut-être été révoqué ou régénéré : Paramètres → Profils & Appairage sur le serveur. |
 | Témoin Tailscale absent | Installer Tailscale, se connecter au même tailnet, puis « Actualiser ». |
-| Pare-feu Windows | Autoriser GameCheck pour les réseaux privés si Windows le demande (l'interface Tailscale est traitée comme privée). |
+| Pare-feu Windows | Autoriser GameCheck pour les réseaux privés si Windows le demande. |
 | IGDB refusé | Vérifier l'application Twitch de type « Confidentiel » et les deux identifiants. |
-| Session non détectée | Vérifier le nom de processus dans la fiche du jeu (sans `.exe`). |
-| Pas de notification Windows | Les notifications de l'application installée sont plus fiables qu'en développement ; vérifier les réglages de notifications Windows. |
+| Session non détectée | Vérifier le nom de processus dans la fiche du jeu (sans `.exe`), ou choisir le processus en cours. |
+| Pas de notification Windows | Les notifications de l'application installée sont plus fiables qu'en développement ; vérifier les réglages Windows. |
+| Mise à jour non détectée | Vérifier la release GitHub et `updateRepo` dans la configuration locale. |
 
 ## Limites assumées
 
 - Pas d'estimation de FPS : la compatibilité compare uniquement les modèles et la RAM saisis.
 - Aucune URL AnkerGames n'est devinée : seuls les liens fournis sont utilisés.
 - Les prérequis PC ne viennent pas d'IGDB : ils sont saisis dans la fiche du jeu.
-- Détection basée sur les noms d'exécutables, pas sur les succès ou l'API des magasins.
+- Détection basée sur les processus, pas sur les succès ou l'API des magasins.
 - Le serveur est hébergé sur l'ordinateur du propriétaire ; les autres profils s'y connectent.
+- La mise à jour n'est jamais installée automatiquement : vous téléchargez l'installateur.
 
 ## Licence
 

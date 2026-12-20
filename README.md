@@ -1,10 +1,8 @@
-# **GameCheck**
-
+# GameCheck
 
 ***It’s a French project and AI is being used srry...***
 
-
-Bibliothèque de jeux commune à plusieurs joueurs, avec suivi de progression, temps de jeu,
+Bibliothèque de jeux commune à deux joueurs, avec suivi de progression, temps de jeu,
 détection automatique des sessions Windows et synchronisation privée via Tailscale.
 
 L0ckG3ar, Silv_05 et tous les profils que vous créez partagent une seule bibliothèque :
@@ -89,6 +87,26 @@ de jeu restent individuels.
 - Composants mémoïsés et mises à jour non urgentes (`startTransition`) pour ne jamais
   bloquer la saisie.
 
+### Social
+- Onglet **Social** : profils publics, statuts (En ligne, Absent, Ne pas déranger, Invisible, En jeu),
+  messagerie privée et de groupe, historique, non-lus, indicateur de lecture, réponses et suppression.
+- Gestion des membres et du rôle des responsables de groupe.
+- Flux d'activité et pastille rouge discrète sur l'onglet en cas de message non lu (jamais de notification Windows).
+- Paramètres de confidentialité : profil, statut, jeu en cours, messages, invitations, activité.
+
+### Statistiques et liste de souhaits
+- Statistiques personnelles calculées depuis les sessions réelles : temps total, semaine, jeux les plus joués,
+  terminés, historique. Les profils restent séparés.
+- Liste de souhaits indépendante de la bibliothèque, avec conversion en jeu possédé.
+
+### Mon PC
+- Détection matérielle (processeur, carte graphique, RAM, Windows, stockage) et actualisation à la demande.
+- Analyse de compatibilité par jeu avec les quatre verdicts demandés, sans estimation de FPS.
+
+### Sauvegarde du serveur
+- Export/restauration réservés au propriétaire, avec vérification d'intégrité, copie de sécurité avant
+  restauration et refus si votre profil propriétaire n'est pas présent dans la sauvegarde.
+
 ### Synchronisation privée
 - API Rust (Axum) hébergée sur le PC serveur (celui du propriétaire) ; les autres profils s'y connectent via Tailscale.
 - Écoute uniquement sur `127.0.0.1` et sur l'adresse Tailscale du serveur (jamais `0.0.0.0`).
@@ -115,7 +133,7 @@ de jeu restent individuels.
 
 ### Depuis l'installateur
 
-Exécutez `GameCheck_x.y.z_x64-setup.exe` (par exemple `GameCheck_0.1.0_x64-setup.exe`) :
+Exécutez `GameCheck_x.y.z_x64-setup.exe` (par exemple `GameCheck_0.1.7_x64-setup.exe`) :
 - installation **pour l'utilisateur courant**, sans droits administrateur ;
 - raccourci dans le menu Démarrer (dossier GameCheck) ;
 - désinstallation propre via « Applications installées » de Windows ;
